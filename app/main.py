@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import employee_router, attendance_router
+from app.api import employee_router, attendance_router, dashboard_router
 from app.core.database import connect_to_mongo, close_mongo_connection
 
 load_dotenv()
@@ -50,9 +50,11 @@ async def not_found_handler(request: Request, _):
 if BASE_PATH:
     app.include_router(employee_router, prefix=BASE_PATH)
     app.include_router(attendance_router, prefix=BASE_PATH)
+    app.include_router(dashboard_router, prefix=BASE_PATH)
 else:
     app.include_router(employee_router)
     app.include_router(attendance_router)
+    app.include_router(dashboard_router)
 
 
 @app.get("/health")

@@ -33,6 +33,14 @@ async def get_attendance_by_employee(db: AsyncIOMotorDatabase, employee_id: str)
     return out
 
 
+async def list_all_attendance(db: AsyncIOMotorDatabase) -> list[AttendanceResponse]:
+    coll = db[ATTENDANCE_COLLECTION]
+    out = []
+    async for d in coll.find().sort("date", -1):
+        out.append(_to_response(d))
+    return out
+
+
 def _to_response(doc: dict) -> AttendanceResponse:
     return AttendanceResponse(
         id=str(doc["_id"]),

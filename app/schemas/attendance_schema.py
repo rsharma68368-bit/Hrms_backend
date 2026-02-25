@@ -21,7 +21,7 @@ class AttendanceCreate(BaseModel):
 class AttendanceResponse(BaseModel):
     id: str
     employee_id: str
-    attendance_date: date = Field(..., alias="date")
+    attendance_date: date = Field(..., alias="date", serialization_alias="date")
     status: str
 
     model_config = {"from_attributes": True, "populate_by_name": True}
@@ -29,5 +29,10 @@ class AttendanceResponse(BaseModel):
 
 class AttendanceListResponse(BaseModel):
     employee_id: str
+    attendance: list[AttendanceResponse]
+    total: int
+
+
+class AllAttendanceListResponse(BaseModel):
     attendance: list[AttendanceResponse]
     total: int
