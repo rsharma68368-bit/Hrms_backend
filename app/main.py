@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
@@ -8,6 +9,8 @@ from app.api import employee_router, attendance_router
 from app.core.database import connect_to_mongo, close_mongo_connection
 
 load_dotenv()
+
+BASE_PATH = (os.getenv("BASE_PATH") or "").strip().rstrip("/")
 
 
 @asynccontextmanager
@@ -23,6 +26,7 @@ app = FastAPI(
     lifespan=lifespan,
     docs_url="/docs",
     redoc_url="/redoc",
+    redirect_slashes=True,
 )
 
 app.add_middleware(
@@ -33,10 +37,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(employee_router)
-app.include_router(attendance_router)
+if BASE_PATH:
+    app.include_router(employee_router, prefix=BASE_PATH)
+    app.include_router(attendance_router, prefix=BASE_PATH)
+else:
+    app.include_router(employee_router)
+    app.include_router(attendance_router)
 
 
 @app.get("/")
 async def root():
-    return {"message": "HRMS Lite API", "docs": "/docs", "redoc": "/redoc"}
+    prefix = BASE_PATH + "/" if BASE_PATH else ""
+    return {"message": "HRMS Lite API", "docs": f"{prefix}docs", "redoc": f"{prefix}redoc"}
